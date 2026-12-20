@@ -1,0 +1,50 @@
+x-settings: &settings
+  DATABASE_URL: postgresql+asyncpg://core:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db/core
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: core
+      POSTGRES_USER: core
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "core", "-d", "core", "-h", "localhost"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  init:
+    build: .
+    environment:
+      <<: *settings
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Set SEED_ADMIN_PASSWORD}
+      SEED_MEMBER_PASSWORD: ${SEED_MEMBER_PASSWORD:?Set SEED_MEMBER_PASSWORD}
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build: .
+    environment:
+      <<: *settings
+      COOKIE_SECURE: "false"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    build: frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8095}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  data:
