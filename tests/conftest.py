@@ -47,3 +47,31 @@ async def client(db):
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as api:
         yield api
+
+
+@pytest.fixture
+def empty_database(monkeypatch):
+    """Create a disposable database for tests requiring real independent commits."""
+    import asyncio
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    if not test_url:
+        pytest.fail("Set TEST_DATABASE_URL first.")
+    name = "core_test_" + secrets.token_hex(8)
+
+    async def execute(statement):
+        engine = create_async_engine(test_url, isolation_level="AUTOCOMMIT")
+        try:
+            async with engine.connect() as conn:
+                await conn.execute(text(statement))
+        finally:
+            await engine.dispose()
+
+    asyncio.run(execute(f'CREATE DATABASE "{name}" TEMPLATE template0'))
+    url = make_url(test_url).set(database=name).render_as_string(hide_password=False)
+    monkeypatch.setenv("DATABASE_URL", url)
+    try:
+        yield url
+    finally:
+        asyncio.run(execute(f'DROP DATABASE "{name}"'))
