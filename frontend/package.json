@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings src tests vite.config.ts",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@mantine/core": "9.4.1",
@@ -23,6 +25,7 @@
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.7.0",
+    "oxlint": "1.72.0",
     "typescript": "5.8.3",
     "vite": "6.4.6"
   }

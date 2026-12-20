@@ -9,7 +9,7 @@ export async function api<T>(
   const res = await fetch('/api' + path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: JSON.stringify(body),
+    ...((method !== 'GET' && body !== undefined) ? { body: JSON.stringify(body) } : {}),
   })
   if (res.status === 204) return undefined as T
   const data = await res.json()
