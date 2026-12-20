@@ -1,1 +1,29 @@
-{"name":"courteasy-core","private":true,"version":"0.1.0","license":"PolyForm-Noncommercial-1.0.0"}
+{
+  "name": "courteasy-core",
+  "private": true,
+  "version": "0.1.0",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:demo": "tsc -b && VITE_DEMO=1 vite build --outDir dist-demo",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mantine/core": "9.4.1",
+    "@mantine/hooks": "9.4.1",
+    "dayjs": "1.11.21",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.0",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.8.3",
+    "vite": "6.4.6"
+  }
+}
