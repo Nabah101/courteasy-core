@@ -160,3 +160,8 @@ required notice.
 
 An extended **commercial edition** is available. For inquiries, visit
 [Navid Bahrami’s GitHub profile](https://github.com/Nabah101).
+
+## Credits
+
+The native iOS and Android app of the commercial edition was built by
+[@ttuhin03](https://github.com/ttuhin03). It is not part of this repository.
